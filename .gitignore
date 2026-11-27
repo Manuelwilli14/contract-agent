@@ -1,0 +1,15 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+
+# Données
+# CUAD est volumineux : on le télécharge, on ne le versionne pas
+data/cuad/*
+!data/cuad/.gitkeep
