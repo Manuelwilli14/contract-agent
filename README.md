@@ -18,11 +18,16 @@ et répond aux questions à leur sujet via une interface Gradio.
 
    Le fichier `.env` n'est jamais versionné.
 
+4. Télécharger [CUAD v1](https://www.atticusprojectai.org/cuad) et le décompresser
+   dans `data/cuad/` (on doit obtenir `data/cuad/CUAD_v1/master_clauses.csv`).
+
 ## Structure
 
 ```
-data/raw/          contrats PDF de démonstration
-data/cuad/         CUAD (PDF et fichier d'annotations)
+data/raw/develop/     3 contrats CUAD pour le développement
+data/raw/evaluation/  10 contrats CUAD pour l'évaluation
+data/raw/demo/        contrats publics en français pour la démo
+data/cuad/            CUAD v1 (PDF, textes, master_clauses.csv), non versionné
 src/ingest.py      lecture des PDF, découpage, indexation
 src/retriever.py   recherche dans Qdrant
 src/tools.py       outils de l'agent
