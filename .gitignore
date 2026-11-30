@@ -13,3 +13,6 @@ dist/
 # CUAD est volumineux : on le télécharge, on ne le versionne pas
 data/cuad/*
 !data/cuad/.gitkeep
+
+# Index Qdrant local (reconstruit par src/ingest.py)
+qdrant_db/

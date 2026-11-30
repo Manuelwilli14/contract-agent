@@ -7,7 +7,8 @@ et répond aux questions à leur sujet via une interface Gradio.
 ## Installation
 
 1. Installer les dépendances : `uv sync`
-2. Installer [Ollama](https://ollama.com) puis le modèle : `ollama pull qwen2.5:3b`
+2. Installer [Ollama](https://ollama.com) puis les modèles :
+   `ollama pull qwen2.5:3b` (LLM) et `ollama pull nomic-embed-text` (embeddings)
 3. Créer un fichier `.env` à la racine :
 
    ```
@@ -21,6 +22,18 @@ et répond aux questions à leur sujet via une interface Gradio.
 4. Télécharger [CUAD v1](https://www.atticusprojectai.org/cuad) et le décompresser
    dans `data/cuad/` (on doit obtenir `data/cuad/CUAD_v1/master_clauses.csv`).
 
+## Indexation et recherche
+
+```
+uv run python src/ingest.py                   # lit data/raw/**/*.pdf et (re)crée l'index qdrant_db/
+uv run python src/retriever.py "termination"  # affiche les 5 passages les plus proches
+uv run python src/retriever.py "termination" --fichier "NOM.pdf" -k 3
+```
+
+Chaque passage (800 à 1 000 caractères, chevauchement de 150) garde le fichier,
+la page et son numéro pour les citations. Sur processeur, l'indexation des
+15 PDF prend environ 7 minutes.
+
 ## Structure
 
 ```
@@ -28,6 +41,7 @@ data/raw/develop/     3 contrats CUAD pour le développement
 data/raw/evaluation/  10 contrats CUAD pour l'évaluation
 data/raw/demo/        contrats publics en français pour la démo
 data/cuad/            CUAD v1 (PDF, textes, master_clauses.csv), non versionné
+qdrant_db/            index Qdrant local créé par ingest.py, non versionné
 src/ingest.py      lecture des PDF, découpage, indexation
 src/retriever.py   recherche dans Qdrant
 src/tools.py       outils de l'agent
