@@ -30,6 +30,13 @@ uv run python src/retriever.py "termination"  # affiche les 5 passages les plus 
 uv run python src/retriever.py "termination" --fichier "NOM.pdf" -k 3
 ```
 
+Pour poser une question au contrat (réponse en français, avec citations) :
+
+```
+uv run python src/rag.py "Which law governs this agreement?" --fichier "NOM.pdf"
+uv run python src/rag.py --test   # questions de data/questions_test.json + vérifications
+```
+
 Chaque passage (800 à 1 000 caractères, chevauchement de 150) garde le fichier,
 la page et son numéro pour les citations. Sur processeur, l'indexation des
 15 PDF prend environ 7 minutes.
@@ -44,6 +51,8 @@ data/cuad/            CUAD v1 (PDF, textes, master_clauses.csv), non versionné
 qdrant_db/            index Qdrant local créé par ingest.py, non versionné
 src/ingest.py      lecture des PDF, découpage, indexation
 src/retriever.py   recherche dans Qdrant
+src/rag.py         réponse avec citations [n] à partir des 5 passages les plus proches
+data/questions_test.json  questions de test avec réponse et page attendues
 src/tools.py       outils de l'agent
 src/agent.py       construction de l'agent
 src/app.py         interface Gradio

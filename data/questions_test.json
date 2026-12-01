@@ -1,0 +1,44 @@
+[
+  {
+    "question": "Can either party terminate this agreement at any time, and how?",
+    "fichier": "CreditcardscomInc_20070810_S-1_EX-10.33_362297_EX-10.33_Affiliate Agreement.pdf",
+    "attendu": "Yes: either Affiliate or Chase may terminate at any time, with or without cause, by written or e-mail notice.",
+    "pages": [4],
+    "source": "CUAD : Termination For Convenience"
+  },
+  {
+    "question": "Which law governs this agreement?",
+    "fichier": "CybergyHoldingsInc_20140520_10-Q_EX-10.27_8605784_EX-10.27_Affiliate Agreement.pdf",
+    "attendu": "The laws of the State of Nevada.",
+    "pages": [13],
+    "source": "CUAD : Governing Law"
+  },
+  {
+    "question": "Is the Company's liability capped, and up to what amount?",
+    "fichier": "CybergyHoldingsInc_20140520_10-Q_EX-10.27_8605784_EX-10.27_Affiliate Agreement.pdf",
+    "attendu": "Yes: the Company's liability shall not exceed the fees that MA has paid under the agreement.",
+    "pages": [7],
+    "source": "CUAD : Cap On Liability"
+  },
+  {
+    "question": "How is the advertising revenue shared between the parties?",
+    "fichier": "DigitalCinemaDestinationsCorp_20111220_S-1_EX-10.10_7346719_EX-10.10_Affiliate Agreement.pdf",
+    "attendu": "Each party receives 50% of the Net Revenue from the sale of advertising Inventory exhibited in the Theatres.",
+    "pages": [19],
+    "source": "CUAD : Revenue/Profit Sharing"
+  },
+  {
+    "question": "Dans quels cas la DINUM peut-elle suspendre ou résilier le Service pour un utilisateur ?",
+    "fichier": "HubEE_CGU_Portail_v2.1.pdf",
+    "attendu": "Si l'utilisateur ne s'acquitte pas de ses engagements, la DINUM peut suspendre ou résilier le Service pour cet utilisateur.",
+    "pages": [6],
+    "source": "Lecture manuelle des CGU HubEE"
+  },
+  {
+    "question": "Quelle est la capitale de l'Australie ?",
+    "fichier": "DigitalCinemaDestinationsCorp_20111220_S-1_EX-10.10_7346719_EX-10.10_Affiliate Agreement.pdf",
+    "attendu": null,
+    "pages": [],
+    "source": "Hors sujet : la réponse attendue est « je ne trouve pas »"
+  }
+]
