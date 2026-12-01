@@ -37,6 +37,14 @@ uv run python src/rag.py "Which law governs this agreement?" --fichier "NOM.pdf"
 uv run python src/rag.py --test   # questions de data/questions_test.json + vérifications
 ```
 
+Pour interroger l'agent, qui choisit lui-même ses outils (`rechercher_clause`,
+`extraire_obligations`, `calculer_echeance`) et affiche chaque appel :
+
+```
+uv run python src/agent.py --fichier "NOM.pdf"   # question du point de contrôle
+uv run python src/agent.py "Quelle est la durée du contrat ?" --fichier "NOM.pdf"
+```
+
 Chaque passage (800 à 1 000 caractères, chevauchement de 150) garde le fichier,
 la page et son numéro pour les citations. Sur processeur, l'indexation des
 15 PDF prend environ 7 minutes.

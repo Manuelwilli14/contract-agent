@@ -11,22 +11,39 @@ from qdrant_client import models
 from ingest import COLLECTION, client_qdrant, embed_requete
 
 
+def filtre_fichier(fichier: str | None) -> models.Filter | None:
+    if not fichier:
+        return None
+    return models.Filter(
+        must=[models.FieldCondition(key="fichier", match=models.MatchValue(value=fichier))]
+    )
+
+
 def rechercher(requete: str, k: int = 5, fichier: str | None = None) -> list[dict]:
     """Renvoie les k passages les plus proches de la requête, du plus pertinent au moins pertinent.
     Chaque résultat contient fichier, dossier, page, passage, texte et score (similarité cosinus)."""
-    filtre = None
-    if fichier:
-        filtre = models.Filter(
-            must=[models.FieldCondition(key="fichier", match=models.MatchValue(value=fichier))]
-        )
     resultats = client_qdrant().query_points(
         COLLECTION,
         query=embed_requete(requete),
-        query_filter=filtre,
+        query_filter=filtre_fichier(fichier),
         limit=k,
         with_payload=True,
     )
     return [{**point.payload, "score": point.score} for point in resultats.points]
+
+
+def langue_du_contrat(fichier: str) -> str:
+    """« anglais » ou « français », en comptant les mots courants de quelques passages du contrat.
+    Lève ValueError si le contrat n'est pas dans l'index."""
+    points, _ = client_qdrant().scroll(
+        COLLECTION, scroll_filter=filtre_fichier(fichier), limit=5, with_payload=True
+    )
+    if not points:
+        raise ValueError(f"Contrat absent de l'index : {fichier}")
+    mots = " ".join(p.payload["texte"] for p in points).lower().split()
+    francais = sum(mots.count(m) for m in ("le", "la", "les", "des", "du", "et", "est"))
+    anglais = sum(mots.count(m) for m in ("the", "and", "of", "shall", "is", "to"))
+    return "français" if francais > anglais else "anglais"
 
 
 def main() -> None:
