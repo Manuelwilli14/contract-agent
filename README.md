@@ -59,6 +59,7 @@ data/cuad/            CUAD v1 (PDF, textes, master_clauses.csv), non versionné
 qdrant_db/            index Qdrant local créé par ingest.py, non versionné
 src/ingest.py      lecture des PDF, découpage, indexation
 src/retriever.py   recherche dans Qdrant
+src/llm.py         LLM choisi dans .env (Ollama ou OpenAI), partagé par le RAG et l'agent
 src/rag.py         réponse avec citations [n] à partir des 5 passages les plus proches
 data/questions_test.json  questions de test avec réponse et page attendues
 src/tools.py       outils de l'agent

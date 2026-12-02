@@ -16,7 +16,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.graph.state import CompiledStateGraph
 
 from ingest import client_qdrant
-from rag import llm
+from llm import llm
 from retriever import langue_du_contrat
 from tools import creer_outils
 
