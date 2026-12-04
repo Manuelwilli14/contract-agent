@@ -1,12 +1,15 @@
 """Ingestion des contrats : lecture des PDF, découpage en morceaux, indexation dans Qdrant.
 
 Usage : uv run python src/ingest.py
-Reconstruit entièrement la collection à partir des PDF de data/raw/.
+Reconstruit entièrement la collection à partir des PDF de data/raw/ (y compris data/raw/uploads/,
+où l'interface range les PDF envoyés).
 """
 
 import os
 import re
 import sys
+import uuid
+from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
 
@@ -19,6 +22,7 @@ load_dotenv()
 
 RACINE = Path(__file__).resolve().parent.parent
 DOSSIER_PDF = RACINE / "data" / "raw"
+DOSSIER_ENVOIS = DOSSIER_PDF / "uploads"  # PDF envoyés depuis l'interface (non versionnés)
 DOSSIER_QDRANT = RACINE / "qdrant_db"
 COLLECTION = "contrats"
 
@@ -37,6 +41,14 @@ PREFIXE_REQUETE = "search_query: "
 def client_qdrant() -> QdrantClient:
     # En mode local, un seul client peut ouvrir le dossier à la fois : on le partage.
     return QdrantClient(path=str(DOSSIER_QDRANT))
+
+
+def filtre_fichier(fichier: str | None) -> models.Filter | None:
+    if not fichier:
+        return None
+    return models.Filter(
+        must=[models.FieldCondition(key="fichier", match=models.MatchValue(value=fichier))]
+    )
 
 
 @lru_cache
@@ -106,28 +118,55 @@ def lire_pdf(chemin: Path) -> list[dict]:
     return passages
 
 
-def indexer(passages: list[dict], taille_lot: int = 64) -> None:
-    client = client_qdrant()
-    if client.collection_exists(COLLECTION):
-        client.delete_collection(COLLECTION)
+def identifiant(passage: dict) -> str:
+    # Même fichier et même numéro de passage → même identifiant : réindexer un PDF écrase ses passages.
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{passage['fichier']}#{passage['passage']}"))
 
+
+def enregistrer(
+    passages: list[dict],
+    progression: Callable[[int, int], None] | None = None,
+    taille_lot: int = 64,
+) -> None:
+    """Calcule les embeddings et ajoute les passages à la collection (créée si besoin).
+    progression(faits, total) est appelée après chaque lot."""
+    client = client_qdrant()
     for debut in range(0, len(passages), taille_lot):
         lot = passages[debut : debut + taille_lot]
         vecteurs = embed_passages([p["texte"] for p in lot])
-        if debut == 0:
+        if not client.collection_exists(COLLECTION):
             client.create_collection(
                 COLLECTION,
                 vectors_config=models.VectorParams(size=len(vecteurs[0]), distance=models.Distance.COSINE),
             )
         client.upsert(
             COLLECTION,
-            points=[
-                models.PointStruct(id=debut + i, vector=v, payload=p)
-                for i, (v, p) in enumerate(zip(vecteurs, lot))
-            ],
+            points=[models.PointStruct(id=identifiant(p), vector=v, payload=p) for v, p in zip(vecteurs, lot)],
         )
-        print(f"  embeddings : {min(debut + taille_lot, len(passages))}/{len(passages)}", end="\r")
+        if progression:
+            progression(min(debut + taille_lot, len(passages)), len(passages))
+
+
+def indexer(passages: list[dict]) -> None:
+    """Reconstruit toute la collection avec ces passages."""
+    client = client_qdrant()
+    if client.collection_exists(COLLECTION):
+        client.delete_collection(COLLECTION)
+    enregistrer(passages, lambda faits, total: print(f"  embeddings : {faits}/{total}", end="\r"))
     print()
+
+
+def ajouter_pdf(chemin: Path, progression: Callable[[int, int], None] | None = None) -> int:
+    """Indexe un PDF sans toucher aux autres contrats ; s'il était déjà indexé, ses anciens passages
+    sont remplacés. Renvoie le nombre de passages. Lève ValueError si le PDF n'a pas de texte."""
+    passages = lire_pdf(chemin)
+    if not passages:
+        raise ValueError(f"Aucun texte dans {chemin.name} : PDF scanné ? (il faudrait de l'OCR)")
+    client = client_qdrant()
+    if client.collection_exists(COLLECTION):
+        client.delete(COLLECTION, points_selector=models.FilterSelector(filter=filtre_fichier(chemin.name)))
+    enregistrer(passages, progression)
+    return len(passages)
 
 
 def main() -> None:

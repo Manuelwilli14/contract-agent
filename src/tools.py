@@ -115,12 +115,12 @@ def formater_passages(passages: list[dict]) -> str:
     return "\n\n".join(f"[page {p['page']}]\n{p['texte']}" for p in passages)
 
 
-def extraire(fichier: str, sujet: str = "", k: int = 4) -> ListeObligations:
+def extraire(fichier: str, sujet: str = "", k: int = 4, fournisseur: str | None = None) -> ListeObligations:
     """Obligations et droits trouvés dans les k passages les plus proches du sujet,
     validés par Pydantic. Les entrées qui citent une page absente des passages sont écartées."""
     requete = sujet or "obligations and rights of each party: shall, must, agrees to, may, is entitled to"
     passages = rechercher(requete, k=k, fichier=fichier)
-    resultat = llm().with_structured_output(ListeObligations).invoke(
+    resultat = llm(fournisseur).with_structured_output(ListeObligations).invoke(
         [SystemMessage(CONSIGNES_EXTRACTION), HumanMessage(formater_passages(passages))]
     )
     pages, vues, gardees = {p["page"] for p in passages}, set(), []
@@ -133,7 +133,7 @@ def extraire(fichier: str, sujet: str = "", k: int = 4) -> ListeObligations:
     return resultat
 
 
-def creer_outils(fichier: str) -> list[BaseTool]:
+def creer_outils(fichier: str, fournisseur: str | None = None) -> list[BaseTool]:
     @tool
     def rechercher_clause(requete: str) -> str:
         """Cherche dans le contrat les passages les plus pertinents pour la requête.
@@ -146,7 +146,7 @@ def creer_outils(fichier: str) -> list[BaseTool]:
         """Liste les obligations et les droits de chaque partie, en JSON (partie, type, description,
         echeance, montant, page). sujet (facultatif) : thème à cibler, par exemple « payment »."""
         try:
-            liste = extraire(fichier, sujet)
+            liste = extraire(fichier, sujet, fournisseur=fournisseur)
         except (ValidationError, OutputParserException) as erreur:
             return f"Erreur : la sortie du modèle n'est pas conforme au schéma Obligation ({erreur})"[:500]
         resultat = json.dumps([o.model_dump() for o in liste.obligations], ensure_ascii=False)

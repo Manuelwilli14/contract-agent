@@ -55,13 +55,13 @@ def citations(reponse: str, nb_passages: int) -> list[int]:
     return sorted(n for n in numeros if 1 <= n <= nb_passages)
 
 
-def repondre(question: str, fichier: str | None = None, k: int = 5) -> dict:
+def repondre(question: str, fichier: str | None = None, k: int = 5, fournisseur: str | None = None) -> dict:
     """Répond à la question à partir des k passages les plus proches (dans un contrat si `fichier`).
 
     Renvoie la réponse, les passages fournis au modèle (numérotés à partir de 1), les numéros
     effectivement cités et `trouve` (False si le modèle dit ne pas trouver l'information)."""
     passages = rechercher(question, k=k, fichier=fichier)
-    reponse = llm().invoke(
+    reponse = llm(fournisseur).invoke(
         [SystemMessage(CONSIGNES), HumanMessage(construire_message(question, passages))]
     ).content.strip()
     return {
@@ -114,12 +114,15 @@ def main() -> None:
     parser.add_argument("--test", action="store_true", help="lancer les questions de test")
     args = parser.parse_args()
 
-    if args.test:
-        tester()
-    elif args.question:
-        afficher(repondre(args.question, fichier=args.fichier))
-    else:
+    if not (args.test or args.question):
         parser.error("donne une question ou --test")
+    try:
+        if args.test:
+            tester()
+        else:
+            afficher(repondre(args.question, fichier=args.fichier))
+    except ValueError as erreur:  # LLM mal configuré dans .env
+        sys.exit(str(erreur))
     client_qdrant().close()
 
 

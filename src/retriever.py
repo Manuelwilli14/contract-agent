@@ -6,17 +6,22 @@ Usage : uv run python src/retriever.py "termination" [--fichier NOM.pdf] [-k 5]
 import argparse
 import sys
 
-from qdrant_client import models
-
-from ingest import COLLECTION, client_qdrant, embed_requete
+from ingest import COLLECTION, client_qdrant, embed_requete, filtre_fichier
 
 
-def filtre_fichier(fichier: str | None) -> models.Filter | None:
-    if not fichier:
-        return None
-    return models.Filter(
-        must=[models.FieldCondition(key="fichier", match=models.MatchValue(value=fichier))]
-    )
+def lister_contrats() -> list[str]:
+    """Noms des PDF présents dans l'index, triés."""
+    client = client_qdrant()
+    if not client.collection_exists(COLLECTION):
+        return []
+    noms, suite = set(), None
+    while True:
+        points, suite = client.scroll(
+            COLLECTION, limit=1000, offset=suite, with_payload=["fichier"], with_vectors=False
+        )
+        noms.update(p.payload["fichier"] for p in points)
+        if suite is None:
+            return sorted(noms)
 
 
 def rechercher(requete: str, k: int = 5, fichier: str | None = None) -> list[dict]:

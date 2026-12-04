@@ -16,3 +16,6 @@ data/cuad/*
 
 # Index Qdrant local (reconstruit par src/ingest.py)
 qdrant_db/
+
+# PDF envoyés depuis l'interface (indexés, mais propres à chaque poste)
+data/raw/uploads/
