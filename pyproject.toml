@@ -1,7 +1,7 @@
 [project]
 name = "contract-agent"
 version = "0.1.0"
-description = "Add your description here"
+description = "Agent IA d'analyse de contrats : réponses avec citations, extraction d'obligations, évaluation sur CUAD"
 readme = "README.md"
 authors = [
     { name = "jeanmanuelyao60@gmail.com", email = "jeanmanuelyao60@gmail.com" }
@@ -15,6 +15,7 @@ dependencies = [
     "langchain-ollama>=1.2.0",
     "langchain-openai>=1.8.5",
     "langgraph>=1.2.24",
+    "mcp>=1.0",
     "pandas>=3.1.1",
     "pydantic>=2.14.4",
     "pymupdf>=2.2",
