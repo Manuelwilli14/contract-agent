@@ -235,7 +235,7 @@ data/cuad/            CUAD v1 (PDF, textes, master_clauses.csv), non versionné
 data/questions_test.json  questions de test avec réponse et page attendues
 qdrant_db/            index Qdrant local créé par ingest.py, non versionné
 resultats/            résultats de l'évaluation (CSV détaillés et tableaux)
-docs/                 GIF et captures de l'interface
+docs/                 GIF de démonstration de l'interface
 src/ingest.py         lecture des PDF, découpage, indexation
 src/retriever.py      recherche dans Qdrant
 src/llm.py            choix du LLM (Ollama ou OpenAI)
